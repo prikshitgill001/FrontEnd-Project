@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LearnHub - Online Learning Platform</title>
+    <link rel="stylesheet" href="index.css">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <!-- ===== MODALS ===== -->
+
+    <!-- Login Modal -->
+    <div class="modal-overlay" id="loginModal">
+        <div class="modal">
+            <button class="modal-close" id="closeLogin">&times;</button>
+            <div class="modal-header">
+                <h2>Welcome Back 👋</h2>
+                <p>Log in to continue your learning journey</p>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" id="loginEmail" placeholder="you@example.com">
+                    <span class="field-error" id="loginEmailError"></span>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <div class="password-wrapper">
+                        <input type="password" id="loginPassword" placeholder="Enter your password">
+                        <button class="toggle-pass" onclick="togglePassword('loginPassword', this)">👁</button>
+                    </div>
+                    <span class="field-error" id="loginPassError"></span>
+                </div>
+                <div class="form-row">
+                    <label class="checkbox-label"><input type="checkbox"> Remember me</label>
+                    <a href="#" class="link-text">Forgot password?</a>
+                </div>
+                <button class="btn btn-primary full-width" id="loginBtn" onclick="handleLogin()">Log In</button>
+                <div class="divider"><span>or</span></div>
+                <button class="btn btn-social" onclick="socialLogin('Google')"><span>G</span> Continue with Google</button>
+                <button class="btn btn-social" onclick="socialLogin('GitHub')"><span>⌥</span> Continue with GitHub</button>
+                <p class="modal-switch">Don't have an account? <a href="#" onclick="switchModal('login','signup')">Sign up free</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Signup Modal -->
+    <div class="modal-overlay" id="signupModal">
+        <div class="modal">
+            <button class="modal-close" id="closeSignup">&times;</button>
+            <div class="modal-header">
+                <h2>Start Learning Today 🚀</h2>
+                <p>Create your free account in seconds</p>
+            </div>
+            <div class="modal-body">
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label>First Name</label>
+                        <input type="text" id="signupFirst" placeholder="John">
+                    </div>
+                    <div class="form-group">
+                        <label>Last Name</label>
+                        <input type="text" id="signupLast" placeholder="Doe">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" id="signupEmail" placeholder="you@example.com">
+                    <span class="field-error" id="signupEmailError"></span>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <div class="password-wrapper">
+                        <input type="password" id="signupPassword" placeholder="Min 8 characters">
+                        <button class="toggle-pass" onclick="togglePassword('signupPassword', this)">👁</button>
+                    </div>
+                    <div class="password-strength" id="passwordStrength">
+                        <div class="strength-bar"><div class="strength-fill" id="strengthFill"></div></div>
+                        <span id="strengthLabel">Weak</span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="checkbox-label"><input type="checkbox" id="termsCheck"> I agree to <a href="#" class="link-text">Terms</a> & <a href="#" class="link-text">Privacy Policy</a></label>
+                    <span class="field-error" id="termsError"></span>
+                </div>
+                <button class="btn btn-primary full-width" onclick="handleSignup()">Create Free Account</button>
+                <p class="modal-switch">Already have an account? <a href="#" onclick="switchModal('signup','login')">Log in</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Course Detail Modal -->
+    <div class="modal-overlay" id="courseModal">
+        <div class="modal modal-large">
+            <button class="modal-close" onclick="closeModal('courseModal')">&times;</button>
+            <div id="courseModalContent"></div>
+        </div>
+    </div>
+
+    <!-- Cart Sidebar -->
+    <div class="cart-sidebar" id="cartSidebar">
+        <div class="cart-header">
+            <h3>🛒 My Cart (<span id="cartCount">0</span>)</h3>
+            <button onclick="toggleCart()">&times;</button>
+        </div>
+        <div class="cart-items" id="cartItems">
+            <div class="cart-empty">Your cart is empty.<br>Browse courses to add some!</div>
+        </div>
+        <div class="cart-footer" id="cartFooter" style="display:none">
+            <div class="cart-total">Total: <strong id="cartTotal">₹0</strong></div>
+            <button class="btn btn-primary full-width" onclick="handleCheckout()">Proceed to Checkout</button>
+            <button class="btn btn-outline full-width" onclick="toggleCart()">Continue Shopping</button>
+        </div>
+    </div>
+    <div class="cart-overlay" id="cartOverlay" onclick="toggleCart()"></div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast"></div>
+
+    <!-- Dashboard injected by JS -->
+
+    <!-- Quiz Modal -->
+    <div class="modal-overlay" id="quizModal">
+        <div class="modal modal-large">
+            <button class="modal-close" onclick="closeModal('quizModal')">&times;</button>
+            <div id="quizContent"></div>
+        </div>
+    </div>
+
+    <!-- ===== MAIN SITE ===== -->
+
+    <!-- Navigation -->
+    <nav id="mainNav">
+        <a href="#" class="logo">Learn<span>Hub</span></a>
+        <ul class="nav-links" id="navLinks">
+            <li><a href="#courses" onclick="smoothScroll('#courses')">Courses</a></li>
+            <li><a href="#categories" onclick="smoothScroll('#categories')">Categories</a></li>
+            <li><a href="#features" onclick="smoothScroll('#features')">Features</a></li>
+            <li><a href="#testimonials" onclick="smoothScroll('#testimonials')">Reviews</a></li>
+            <li>
+                <button class="cart-btn" onclick="toggleCart()">
+                    🛒 <span class="cart-badge" id="navCartBadge" style="display:none">0</span>
+                </button>
+            </li>
+            <li id="navAuthArea">
+                <a href="#" class="btn btn-outline" onclick="openModal('loginModal')">Log In</a>
+                <a href="#" class="btn btn-primary" onclick="openModal('signupModal')">Sign Up Free</a>
+            </li>
+        </ul>
+        <button class="hamburger" id="hamburger" onclick="toggleMobileMenu()">☰</button>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <div class="hero-text">
+                <div class="hero-badge">🔥 #1 Rated Learning Platform</div>
+                <h1>Unlock Your Potential with Online Learning</h1>
+                <p>Access thousands of courses from industry experts. Learn at your own pace, earn certificates, and advance your career from anywhere in the world.</p>
+                <div class="hero-buttons">
+                    <a href="#courses" class="btn btn-hero-primary" onclick="smoothScroll('#courses')">Explore Courses</a>
+                    <a href="#" class="btn btn-hero-outline" onclick="openModal('signupModal')">Start Free Today</a>
+                </div>
+                <div class="stats">
+                    <div class="stat">
+                        <div class="stat-number" data-target="50000">0</div>
+                        <div class="stat-label">Students</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-number" data-target="500">0</div>
+                        <div class="stat-label">Courses</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-number" data-target="100">0</div>
+                        <div class="stat-label">Instructors</div>
+                    </div>
+                </div>
+            </div>
+            <div class="hero-image">
+                <div class="hero-graphic">
+                    <div class="card-preview">
+                        <strong>🎯 Current Course</strong>
+                        <p style="margin: 0.5rem 0; font-size: 0.9rem;" id="heroCourseName">Advanced JavaScript Patterns</p>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="heroProgressFill" style="width:75%"></div>
+                        </div>
+                        <div style="display:flex;justify-content:space-between;margin-top:.5rem">
+                            <small style="color: var(--gray);" id="heroProgressLabel">75% Complete</small>
+                            <button class="btn btn-primary" style="padding:.3rem .8rem;font-size:.75rem" onclick="openDashboard('courses')">Resume →</button>
+                        </div>
+                    </div>
+                    <div class="card-preview">
+                        <strong>🏆 Achievements</strong>
+                        <p style="margin: 0.5rem 0; font-size: 0.9rem;" id="heroAchievements">12 Certificates Earned</p>
+                        <div class="achievement-badges" id="heroBadges">
+                            <span class="badge-pill">🎓 Dev</span>
+                            <span class="badge-pill">🎨 Design</span>
+                            <span class="badge-pill">📊 Data</span>
+                        </div>
+                    </div>
+                    <div class="card-preview streak-card">
+                        <strong>🔥 Learning Streak</strong>
+                        <div class="streak-display">
+                            <span class="streak-num" id="streakNum">7</span>
+                            <span class="streak-text">days in a row!</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Search Section -->
+    <section class="search-section">
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Search for courses, topics, instructors..." oninput="handleSearch(this.value)">
+            <button class="search-btn" onclick="handleSearch(document.getElementById('searchInput').value)">🔍 Search</button>
+        </div>
+        <div class="search-tags">
+            <span class="tag" onclick="filterByCategory('Development')">Web Dev</span>
+            <span class="tag" onclick="filterByCategory('Design')">UI/UX</span>
+            <span class="tag" onclick="filterByCategory('Data Science')">Data Science</span>
+            <span class="tag" onclick="filterByCategory('Marketing')">Marketing</span>
+            <span class="tag" onclick="filterByCategory('Photography')">Photography</span>
+            <span class="tag" onclick="filterByCategory('Cloud')">Cloud</span>
+        </div>
+        <div class="search-results" id="searchResults" style="display:none"></div>
+    </section>
+
+    <!-- Categories Section -->
+    <section class="categories" id="categories">
+        <div class="section-header">
+            <h2>Browse Categories</h2>
+            <p>Explore our wide range of courses across different fields and industries</p>
+        </div>
+        <div class="category-grid">
+            <a href="#" class="category-card" onclick="filterByCategory('Development')">
+                <div class="category-icon">💻</div>
+                <h3>Development</h3>
+                <span>120 Courses</span>
+            </a>
+            <a href="#" class="category-card" onclick="filterByCategory('Design')">
+                <div class="category-icon">🎨</div>
+                <h3>Design</h3>
+                <span>85 Courses</span>
+            </a>
+            <a href="#" class="category-card" onclick="filterByCategory('Business')">
+                <div class="category-icon">📊</div>
+                <h3>Business</h3>
+                <span>95 Courses</span>
+            </a>
+            <a href="#" class="category-card" onclick="filterByCategory('Marketing')">
+                <div class="category-icon">📈</div>
+                <h3>Marketing</h3>
+                <span>70 Courses</span>
+            </a>
+            <a href="#" class="category-card" onclick="filterByCategory('Photography')">
+                <div class="category-icon">📸</div>
+                <h3>Photography</h3>
+                <span>45 Courses</span>
+            </a>
+            <a href="#" class="category-card" onclick="filterByCategory('Music')">
+                <div class="category-icon">🎵</div>
+                <h3>Music</h3>
+                <span>55 Courses</span>
+            </a>
+        </div>
+    </section>
+
+    <!-- Filter Bar -->
+    <section id="courses" style="padding-bottom:0">
+        <div class="section-header">
+            <h2>Popular Courses</h2>
+            <p>Learn from the best instructors and gain skills that matter</p>
+        </div>
+        <div class="filter-bar">
+            <button class="filter-btn active" onclick="filterCourses('all', this)">All</button>
+            <button class="filter-btn" onclick="filterCourses('Development', this)">Development</button>
+            <button class="filter-btn" onclick="filterCourses('Design', this)">Design</button>
+            <button class="filter-btn" onclick="filterCourses('Data Science', this)">Data Science</button>
+            <button class="filter-btn" onclick="filterCourses('Marketing', this)">Marketing</button>
+            <button class="filter-btn" onclick="filterCourses('Photography', this)">Photography</button>
+            <button class="filter-btn" onclick="filterCourses('Cloud', this)">Cloud</button>
+            <div class="sort-select">
+                <select onchange="sortCourses(this.value)">
+                    <option value="popular">Most Popular</option>
+                    <option value="rating">Highest Rated</option>
+                    <option value="price-low">Price: Low to High</option>
+                    <option value="price-high">Price: High to Low</option>
+                    <option value="newest">Newest</option>
+                </select>
+            </div>
+        </div>
+    </section>
+
+    <!-- Courses Grid -->
+    <section style="padding-top:2rem">
+        <div class="courses-grid" id="coursesGrid">
+            <!-- Dynamically rendered by JS -->
+        </div>
+        <div class="no-results" id="noResults" style="display:none">
+            <p>😕 No courses found. Try a different filter.</p>
+        </div>
+        <div class="load-more-wrap">
+            <button class="btn btn-outline" id="loadMoreBtn" onclick="loadMoreCourses()">Load More Courses</button>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features" id="features">
+        <div class="section-header">
+            <h2>Why Choose LearnHub?</h2>
+            <p>We provide everything you need to succeed in your learning journey</p>
+        </div>
+        <div class="features-grid">
+            <div class="feature-card"><div class="feature-icon">🎯</div><h3>Expert Instructors</h3><p>Learn from industry professionals with real-world experience and proven track records.</p></div>
+            <div class="feature-card"><div class="feature-icon">📱</div><h3>Learn Anywhere</h3><p>Access courses on any device - desktop, tablet, or mobile. Learn on your schedule.</p></div>
+            <div class="feature-card"><div class="feature-icon">🏆</div><h3>Certificates</h3><p>Earn recognized certificates upon completion to showcase your new skills.</p></div>
+            <div class="feature-card"><div class="feature-icon">💬</div><h3>Community Support</h3><p>Join discussion forums, get feedback, and connect with fellow learners worldwide.</p></div>
+            <div class="feature-card"><div class="feature-icon">♾️</div><h3>Lifetime Access</h3><p>Once enrolled, access course materials forever including all future updates.</p></div>
+            <div class="feature-card"><div class="feature-icon">💰</div><h3>Money-Back Guarantee</h3><p>Not satisfied? Get a full refund within 30 days, no questions asked.</p></div>
+        </div>
+    </section>
+
+    <!-- Testimonials Section -->
+    <section id="testimonials">
+        <div class="section-header">
+            <h2>What Our Students Say</h2>
+            <p>Join thousands of satisfied learners who transformed their careers</p>
+        </div>
+        <div class="testimonials-grid">
+            <div class="testimonial-card">
+                <div class="stars">★★★★★</div>
+                <p class="testimonial-text">"LearnHub completely changed my career path. I went from knowing nothing about coding to landing a developer job in just 6 months. The courses are incredibly well-structured."</p>
+                <div class="testimonial-author">
+                    <div class="author-avatar">JD</div>
+                    <div class="author-info"><h4>Jessica Davis</h4><span>Frontend Developer at Google</span></div>
+                </div>
+            </div>
+            <div class="testimonial-card">
+                <div class="stars">★★★★★</div>
+                <p class="testimonial-text">"The design courses here are top-notch. I've taken courses on other platforms, but the quality and depth of instruction at LearnHub is unmatched. Highly recommended!"</p>
+                <div class="testimonial-author">
+                    <div class="author-avatar">RM</div>
+                    <div class="author-info"><h4>Ryan Martinez</h4><span>UX Designer at Apple</span></div>
+                </div>
+            </div>
+            <div class="testimonial-card">
+                <div class="stars">★★★★★</div>
+                <p class="testimonial-text">"As a busy professional, I needed flexible learning options. LearnHub let me learn at my own pace and the mobile app is fantastic. Got my AWS certification on the first try!"</p>
+                <div class="testimonial-author">
+                    <div class="author-avatar">LT</div>
+                    <div class="author-info"><h4>Lisa Thompson</h4><span>Cloud Architect at Amazon</span></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="cta">
+        <h2>Start Learning Today</h2>
+        <p>Join over 50,000 students already learning on LearnHub</p>
+        <a href="#" class="btn" onclick="openModal('signupModal')">Get Started for Free</a>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-brand">
+                <a href="#" class="logo">Learn<span>Hub</span></a>
+                <p>Empowering learners worldwide with accessible, high-quality education. Start your journey today.</p>
+                <div class="social-links">
+                    <a href="https://facebook.com" target="_blank" title="Facebook">f</a>
+                    <a href="https://twitter.com" target="_blank" title="Twitter">t</a>
+                    <a href="https://linkedin.com" target="_blank" title="LinkedIn">in</a>
+                    <a href="https://youtube.com" target="_blank" title="YouTube">yt</a>
+                </div>
+            </div>
+            <div class="footer-links">
+                <h4>Company</h4>
+                <ul>
+                    <li><a href="#">About Us</a></li>
+                    <li><a href="#">Careers</a></li>
+                    <li><a href="#">Press</a></li>
+                    <li><a href="#">Blog</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h4>Resources</h4>
+                <ul>
+                    <li><a href="#">Help Center</a></li>
+                    <li><a href="#">Community</a></li>
+                    <li><a href="#">Tutorials</a></li>
+                    <li><a href="#">Documentation</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h4>Legal</h4>
+                <ul>
+                    <li><a href="#">Privacy Policy</a></li>
+                    <li><a href="#">Terms of Service</a></li>
+                    <li><a href="#">Cookie Policy</a></li>
+                    <li><a href="#">Accessibility</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2024 LearnHub. All rights reserved. | Made with ❤️ for learners worldwide</p>
+        </div>
+    </footer>
+
+    <script src="index.js"></script>
+</body>
+</html>
